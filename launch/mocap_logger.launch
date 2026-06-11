@@ -1,0 +1,47 @@
+<launch>
+  <!-- ============================================================
+       mocap_logger.launch - OptiTrack VRPN + MoCap-only logger
+
+       No AMCL, no map server, no navigation localization, no map frame
+       calibration transform.
+
+       Args:
+         mocap_ip      IP address of the OptiTrack PC (default: 192.168.0.127)
+         rigid_body    Name of the Fetch rigid body in Motive (default: Fetch8)
+         log_prefix    Filename prefix for CSV logs (set by run_trial.py)
+         max_time      Trial time limit written into logger events
+       ============================================================ -->
+
+  <arg name="mocap_ip"    default="192.168.0.127" />
+  <arg name="rigid_body"  default="Fetch8" />
+  <arg name="log_prefix"  default="TRIAL_DEFAULT" />
+  <arg name="max_time"    default="120.0" />
+
+  <!-- ============================================================
+       OPTITRACK VRPN CLIENT
+       ============================================================ -->
+  <node pkg="vrpn_client_ros" type="vrpn_client_node"
+        name="vrpn_client_node" output="screen">
+    <rosparam subst_value="true">
+      server:                   $(arg mocap_ip)
+      port:                     3883
+      update_frequency:         100.0
+      frame_id:                 world
+      use_server_time:          false
+      broadcast_tf:             true
+      refresh_tracker_frequency: 1.0
+    </rosparam>
+  </node>
+
+  <!-- ============================================================
+       EXPERIMENT LOGGER
+       Records only the A_mocap CSV stream.
+       ============================================================ -->
+  <node pkg="fetch_mocap_control" type="experiment_logger.py"
+        name="experiment_logger" output="screen">
+    <param name="max_time"        value="$(arg max_time)" />
+    <param name="rigid_body_name" value="$(arg rigid_body)" />
+    <param name="log_prefix"      value="$(arg log_prefix)" />
+  </node>
+
+</launch>

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>fetch_mocap_control</name>
+  <version>1.0.0</version>
+  <description>
+    Control pipeline and MoCap-only data logging for Fetch HRI teleoperation
+    experiments. This package intentionally excludes AMCL, mapping, map
+    calibration, and navigation localization.
+  </description>
+
+  <maintainer email="you@example.com">Chinmay Amrutkar</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- ROS runtime dependencies -->
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf</exec_depend>
+
+  <!-- External packages -->
+  <exec_depend>joy</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <exec_depend>vrpn_client_ros</exec_depend>
+</package>
