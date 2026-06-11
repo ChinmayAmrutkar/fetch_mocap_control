@@ -51,7 +51,7 @@ class ExperimentLogger:
         self.log_prefix      = rospy.get_param('~log_prefix',      'TRIAL')
 
         # --- Log directory ---
-        self.log_dir = "/home/fetchuser/chinmay/fetch_control_ws/logs/"
+        self.log_dir = "/home/fetchuser/chinmay/fetch_mocap_control_ws/logs/"
         if not os.path.exists(self.log_dir):
             os.makedirs(self.log_dir)
 

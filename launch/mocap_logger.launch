@@ -12,7 +12,7 @@
          max_time      Trial time limit written into logger events
        ============================================================ -->
 
-  <arg name="mocap_ip"    default="192.168.0.127" />
+  <arg name="mocap_ip"    default="192.168.0.128" />
   <arg name="rigid_body"  default="Fetch8" />
   <arg name="log_prefix"  default="TRIAL_DEFAULT" />
   <arg name="max_time"    default="120.0" />
