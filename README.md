@@ -29,6 +29,16 @@ roslaunch fetch_mocap_control teleop.launch input_device:=joystick delay_time:=0
 rosrun fetch_mocap_control run_trial.py
 ```
 
+The experiment wizard uses fixed MoCap goal coordinates:
+
+```text
+EASY: x=0.91, y=-1.23
+MED:  x=1.25, y= 1.13
+HARD: x=1.25, y= 1.13
+```
+
+The goal marker is not needed when running through the wizard.
+
 ## Output Log
 
 The logger keeps the original log directory and `A_mocap` file naming style:

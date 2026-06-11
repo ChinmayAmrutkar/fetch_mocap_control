@@ -17,6 +17,7 @@ WORKFLOW
 
 2. Experiment trials
    - EASY / MED / HARD course labels x command delay
+   - Fixed MoCap goal coordinates are selected from the course label
    - Experimenter chooses order and control scheme each time
    - Supervisor monitors goal using MoCap and logs completion
 
@@ -44,8 +45,14 @@ except NameError:
     input_fn = input
 
 
-# Course labels are kept for the existing experiment/log naming style only.
 EXPERIMENT_COURSES = ["EASY", "MED", "HARD"]
+
+# Fixed MoCap goal locations by course label.
+COURSE_GOALS = {
+    "EASY": (0.91, -1.23),
+    "MED":  (1.25,  1.13),
+    "HARD": (1.25,  1.13),
+}
 
 # Available delays for experiment trials
 EXPERIMENT_DELAYS = [0.125, 0.25, 0.50, 0.75]
@@ -101,6 +108,9 @@ def run_trial(pid, scheme_str, ctrl_tag, course, delay, rb_name, is_training):
     print("  Delay         : {:.2f} s (one-way)".format(delay))
     print("  Rigid body    : {}".format(rb_name))
     print("  Log prefix    : {}".format(log_prefix))
+    if not is_training:
+        goal_x, goal_y = COURSE_GOALS[course]
+        print("  Goal location : x={:.2f}, y={:.2f}".format(goal_x, goal_y))
     if is_training:
         print("\n  [TRAINING MODE]  Supervisor will NOT be started.")
     print("\n  Camera system : start SEPARATELY on operator display machine")
@@ -130,11 +140,17 @@ def run_trial(pid, scheme_str, ctrl_tag, course, delay, rb_name, is_training):
     )
 
     if not is_training:
+        goal_x, goal_y = COURSE_GOALS[course]
         cmd_supervisor = (
             "rosrun fetch_mocap_control experiment_supervisor.py"
             " _robot_name:={rb}"
-            " _goal_name:=Goal"
-        ).format(rb=rb_name)
+            " _goal_x:={goal_x:.4f}"
+            " _goal_y:={goal_y:.4f}"
+        ).format(
+            rb=rb_name,
+            goal_x=goal_x,
+            goal_y=goal_y,
+        )
 
     # ---- Launch -----------------------------------------------------------
 
@@ -151,7 +167,7 @@ def run_trial(pid, scheme_str, ctrl_tag, course, delay, rb_name, is_training):
     if not is_training:
         print("\n" + "=" * 60)
         print("  All systems running. Starting supervisor in this window.")
-        print("  Place the goal marker, then press ENTER in the supervisor.")
+        print("  Supervisor will use the fixed {} goal location.".format(course))
         print("=" * 60)
         os.system(cmd_supervisor)
     else:
@@ -222,7 +238,9 @@ def main():
     # --- Course label selection ---
     print("\nSelect course label:")
     for i, course in enumerate(EXPERIMENT_COURSES, 1):
-        print("  [{}] {}".format(i, course))
+        goal_x, goal_y = COURSE_GOALS[course]
+        print("  [{}] {}   goal x={:.2f}, y={:.2f}".format(
+            i, course, goal_x, goal_y))
 
     while True:
         course_choice = input_fn("  Select [1/2/3]: ").strip()

@@ -14,6 +14,13 @@ class ExperimentSupervisor:
         self.robot_name = rospy.get_param('~robot_name', 'Fetch8')
         self.goal_name = rospy.get_param('~goal_name', 'Goal')
         self.goal_tolerance = rospy.get_param('~goal_tolerance', 0.3)
+
+        goal_x = rospy.get_param('~goal_x', None)
+        goal_y = rospy.get_param('~goal_y', None)
+        if goal_x is not None and goal_y is not None:
+            self.fixed_goal = (float(goal_x), float(goal_y))
+        else:
+            self.fixed_goal = None
         
         # Obstacles: Comma-separated string from launch file (e.g., "Box1,Box2")
         obs_param = rospy.get_param('~obstacle_names', 'Box1,Box2')
@@ -31,14 +38,20 @@ class ExperimentSupervisor:
         # --- SUBSCRIBERS ---
         # 1. Robot
         self.setup_subscriber(self.robot_name)
-        # 2. Goal
-        self.setup_subscriber(self.goal_name)
+        # 2. Goal marker is only needed when no fixed goal coordinates are given.
+        if self.fixed_goal is None:
+            self.setup_subscriber(self.goal_name)
         # 3. Obstacles
         for name in self.obstacle_names:
             self.setup_subscriber(name)
 
-        rospy.loginfo("Supervisor Ready. Tracking: Robot='{}', Goal='{}', Obstacles={}".format(
-            self.robot_name, self.goal_name, self.obstacle_names))
+        if self.fixed_goal is not None:
+            rospy.loginfo(
+                "Supervisor Ready. Tracking: Robot='{}', Fixed Goal=({:.2f}, {:.2f}), Obstacles={}".format(
+                    self.robot_name, self.fixed_goal[0], self.fixed_goal[1], self.obstacle_names))
+        else:
+            rospy.loginfo("Supervisor Ready. Tracking: Robot='{}', Goal='{}', Obstacles={}".format(
+                self.robot_name, self.goal_name, self.obstacle_names))
 
     def setup_subscriber(self, body_name):
         topic = '/vrpn_client_node/{}/pose'.format(body_name)
@@ -50,6 +63,28 @@ class ExperimentSupervisor:
         self.latest_poses[body_name] = msg.pose.position
 
     def wait_for_snapshot(self):
+        if self.fixed_goal is not None:
+            self.saved_goal = self.fixed_goal
+            self.snapshot_taken = True
+
+            print("\n" + "="*40)
+            print(" EXPERIMENT SETUP PHASE")
+            print("="*40)
+            print("Using fixed goal location:")
+            print("  x={:.2f}, y={:.2f}".format(self.saved_goal[0], self.saved_goal[1]))
+            print("Ensure Robot '{}' is visible in MoCap.".format(self.robot_name))
+            print("-" * 40)
+
+            try:
+                input(">>> PRESS [ENTER] TO START MONITORING <<<")
+            except SyntaxError:
+                pass # Python 2 input() workaround
+
+            print("="*40)
+            print("Monitoring for Goal Reach (< {:.2f}m)...".format(self.goal_tolerance))
+            print("="*40)
+            return True
+
         print("\n" + "="*40)
         print(" EXPERIMENT SETUP PHASE")
         print("="*40)
